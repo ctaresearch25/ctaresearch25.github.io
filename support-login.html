@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support Access | CTA Research</title>
+<style>
+  :root{color-scheme: dark;}
+  body{font-family:system-ui,sans-serif;background:#000;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px;box-sizing:border-box;}
+  .box{max-width:420px;text-align:center;}
+  h1{font-size:20px;margin-bottom:12px;}
+  p{color:#b9b9b9;font-size:15px;line-height:1.5;}
+  .spinner{width:28px;height:28px;border:3px solid #333;border-top-color:#e0007a;border-radius:50%;margin:0 auto 18px;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .err{color:#e0007a;}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="spinner" id="spinner"></div>
+  <h1 id="heading">Verifying support access…</h1>
+  <p id="message">Please wait, this takes a moment.</p>
+</div>
+
+<script>
+(async function () {
+  const EDGE_FUNCTIONS_URL = "https://sakyntbdmpwuxbrbefkr.functions.supabase.co";
+  const params = new URLSearchParams(location.search);
+  const token = params.get("token");
+
+  const heading = document.getElementById("heading");
+  const message = document.getElementById("message");
+  const spinner = document.getElementById("spinner");
+
+  function showError(text) {
+    spinner.style.display = "none";
+    heading.textContent = "Unable to continue";
+    heading.classList.add("err");
+    message.textContent = text;
+  }
+
+  if (!token) {
+    showError("This link is missing its access token.");
+    return;
+  }
+
+  try {
+    const resp = await fetch(`${EDGE_FUNCTIONS_URL}/redeem-support-token`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    });
+    const payload = await resp.json();
+
+    if (!resp.ok) {
+      showError(payload.error || "This support link is invalid.");
+      return;
+    }
+
+    heading.textContent = "Access granted";
+    message.textContent = "Redirecting into the client's account…";
+    window.location.href = payload.action_link;
+  } catch (err) {
+    console.error(err);
+    showError("Something went wrong redeeming this link.");
+  }
+})();
+</script>
+</body>
+</html>
