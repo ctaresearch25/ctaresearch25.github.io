@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Signing in...</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body style="background:#000;color:#fff;font-family:sans-serif;text-align:center;padding:60px 20px">
+<p id="msg">Signing in...</p>
+<script>
+(async function(){
+  var msg=document.getElementById('msg');
+  var h=new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null,'',location.pathname); // keep tokens out of the address bar
+  var at=h.get('access_token'), rt=h.get('refresh_token');
+  if(!at||!rt){ msg.textContent=h.get('error_description')||'This link has no login details. Please generate a new one.'; return; }
+  try{
+    var c=supabase.createClient('https://sakyntbdmpwuxbrbefkr.supabase.co','sb_publishable_qlZZNG0CsHwgfzmNqC3V1g_EACMxv5T',
+      {auth:{storageKey:'amq-auth',persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
+    var r=await c.auth.setSession({access_token:at,refresh_token:rt});
+    if(r.error) throw r.error;
+    sessionStorage.removeItem('amq-mt-manager');
+    location.replace('/#amq');
+  }catch(e){ msg.textContent='Sign-in failed: '+e.message; }
+})();
+</script>
+</body>
+</html>
